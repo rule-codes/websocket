@@ -35,7 +35,8 @@
 
         init(_ address: IETF.RFC.`3986`.URI) throws(WebSocket.Client.Error) {
             guard let scheme = address.scheme, scheme == .ws || scheme == .wss, address.fragment == nil,
-                let host = address.host, let port = address.port ?? scheme.defaultPort
+                let host = address.host, host != .registeredName(""), address.unheldPort == nil,
+                let port = address.port ?? scheme.defaultPort
             else { throw .address }
             self.host = host
             self.port = port

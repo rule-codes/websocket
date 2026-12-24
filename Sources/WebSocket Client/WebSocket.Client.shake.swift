@@ -44,7 +44,7 @@
             with address: IETF.RFC.`3986`.URI,
             offering subprotocols: [IETF.RFC.`9110`.Token]
         ) throws(Error) -> IETF.RFC.`6455`.Handshake {
-            guard let host = address.host else { throw .address }
+            guard let host = address.host, host != .registeredName(""), address.unheldPort == nil else { throw .address }
             let path: IETF.RFC.`3986`.URI.Path
             if let given = address.path, !given.isEmpty {
                 path = given
