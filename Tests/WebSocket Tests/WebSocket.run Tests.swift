@@ -1,0 +1,95 @@
+import Byte
+import Cardinal
+import IETF_RFC_6455
+import Random
+import Stream
+import Stream_Test_Support
+import Testing
+import WebSocket
+
+@Suite struct `WebSocket.run Tests` {
+    struct Broken: Swift.Error {}
+
+    @Test(arguments: [1, 4096] as [Cardinal])
+    func `a client and a server exchange messages in order`(capacity: Cardinal) async throws {
+        let sent: [Message] = [.text("één"), .binary([Byte(0), Byte(255)]), .text(""), .binary([])]
+        let (received, closing) = try await talk(capacity: capacity, server: echo) { connection in
+            var received: [Message] = []
+            for message in sent {
+                try await connection.send(message)
+                for try await answer in connection.messages {
+                    received.append(answer)
+                    break
+                }
+            }
+            return received
+        }
+        #expect(received == sent)
+        #expect(closing.code == .normalClosure)
+    }
+
+    @Test
+    func `the end of the client's function closes in order`() async throws {
+        let (own, theirs) = try await talk(server: echo) { connection in await connection.close(.away) }
+        #expect(own.isClean && own.code == .goingAway)
+        #expect(theirs.code == .goingAway)
+    }
+
+    @Test
+    func `a function that throws closes with an internal error and its error comes out`() async throws {
+        let ends = Stream.Memory.pair()
+        var end: Stream.Memory.Duplex? = ends.second
+        async let served = serve(&end, quiet, echo)
+        var isBroken = false
+        do {
+            try await WebSocket.run(over: ends.first, as: .client(masking: Counting()), settings: quiet) { _ in throw Broken() }
+        } catch is Broken {
+            isBroken = true
+        }
+        #expect(isBroken)
+        #expect(try await served.code == .internalError)
+    }
+
+    @Test
+    func `a client masks each frame with the next bytes of its generator`() async throws {
+        let ends = Stream.Memory.pair()
+        var peer = Peer(ends.second, role: .server)
+        var end: Stream.Memory.Duplex? = ends.first
+        async let run: Void = client(&end)
+        #expect(try await peer.next() == .text("a", mask: .init(1, 2, 3, 4)))
+        #expect(try await peer.next() == .text("b", mask: .init(5, 6, 7, 8)))
+        #expect(try await peer.next()?.opcode == .close)
+        try await peer.send(.close())
+        try await peer.writer.finish()
+        try await run
+    }
+
+    private func client(_ end: inout Stream.Memory.Duplex?) async throws {
+        try await WebSocket.run(over: end.take()!, as: .client(masking: Counting()), settings: quiet) { connection in
+            try await connection.send(.text("a"))
+            try await connection.send(.text("b"))
+        }
+    }
+
+    @Test
+    func `a server masks nothing`() async throws {
+        let ends = Stream.Memory.pair()
+        var peer = Peer(ends.second)
+        var end: Stream.Memory.Duplex? = ends.first
+        async let run: Void = serve(&end, quiet) { connection in try await connection.send(.text("a")) }
+        #expect(try await peer.next() == .text("a"))
+        #expect(try await peer.code() == .normalClosure)
+        try await peer.send(.close(mask: mask))
+        try await run
+    }
+
+    @Test
+    func `a generator that fails ends the connection with its error`() async throws {
+        let ends = Stream.Memory.pair()
+        let peer = Peer(ends.second, role: .server)
+        _ = await WebSocket.run(over: ends.first, as: .client(masking: Exhausted()), settings: quiet) { connection in
+            await #expect(throws: WebSocket.Failure.random(.entropyNotReady)) { try await connection.send(.text("a")) }
+        }
+        _ = consume peer
+    }
+}
