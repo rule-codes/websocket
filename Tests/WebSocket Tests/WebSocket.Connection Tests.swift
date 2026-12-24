@@ -53,6 +53,26 @@ import WebSocket
     }
 
     @Test
+    func `a message whose last frame is on its way is sent, also when a close comes in`() async throws {
+        let ends = Stream.Memory.pair(capacity: 16)
+        var peer = Peer(ends.second)
+        var end: Stream.Memory.Duplex? = ends.first
+        let closed = Async.Gate()
+        async let run: Void = serve(&end, quiet) { connection in
+            async let sent: Void = connection.send(.binary([Byte](repeating: Byte(0), count: 100)))
+            for try await _ in connection.messages {}
+            closed.open()
+            try await sent
+        }
+        #expect(try await !peer.take())
+        try await peer.send(.close(mask: mask))
+        await closed.wait()
+        #expect(try await peer.next()?.payload.count == 100)
+        #expect(try await peer.code() == .normalClosure)
+        try await run
+    }
+
+    @Test
     func `a side that does not take its messages holds back the other`() async throws {
         let taking = Async.Gate()
         let sent = Async.Gate()

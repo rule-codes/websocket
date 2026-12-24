@@ -225,9 +225,13 @@ extension WebSocket.Line {
                 throw .cancelled
             }
             if let failure { throw failure }
-            guard closing.state == .open else { throw .closed }
+            guard closing.state == .open || isLast(ticket) else { throw .closed }
             await wait()
         }
+    }
+
+    private func isLast(_ ticket: Int) -> Bool {
+        if !closing.ended, case .last(ticket) = current { true } else { false }
     }
 
     private func part() async -> [Byte]? {
