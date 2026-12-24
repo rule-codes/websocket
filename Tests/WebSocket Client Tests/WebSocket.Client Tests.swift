@@ -133,7 +133,7 @@
             }
         }
 
-        @Test(arguments: ["http://example.com/", "ws:///path", "ws://example.com/#part", "/path"])
+        @Test(arguments: ["http://example.com/", "ws:///path", "ws://example.com:65536/", "ws://example.com/#part", "/path"])
         func `an address that is not one of WebSocket is refused`(address: String) async throws {
             await #expect {
                 try await Self.client.open(.init(address)) { _ in }
