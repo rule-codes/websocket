@@ -1,10 +1,13 @@
 #if Client && os(Linux)
+    import Byte
     import IO
     import Kernel
     import Process
     import Socket
     import Socket_Event
     import Stream
+    import Stream_Test_Support
+    import Thread_Event_Stream
     import TLS
 
     struct Terminator: ~Copyable {
@@ -12,7 +15,7 @@
 
         let trust: TLS.Trust
 
-        let process: Process.Reader
+        let server: Task<Void, any Swift.Error>
 
         var end: Socket.Connection?
 
@@ -42,14 +45,32 @@
         init(io: IO<Socket.Capabilities>) async throws {
             let listener = try await Socket.Listener(on: .ipv4(.loopback(port: 0)), io: io)
             guard case .ipv4(let inner)? = try listener.address else { throw Unavailable(output: "no address") }
-            let process = try Process.Spawn.reading(
-                .init(executable: "timeout", arguments: ["50", "bash", "-c", Self.script, "bash", "\(inner.port.rawValue)"], stdout: .pipe)
+            let (answers, answer) = AsyncStream.makeStream(of: [UInt8].self)
+            let configuration = Process.Spawn.Configuration(
+                executable: "timeout",
+                arguments: ["50", "bash", "-c", Self.script, "bash", "\(inner.port.rawValue)"],
+                stdout: .pipe
             )
-            var output: [UInt8] = []
-            while output.last != UInt8(ascii: "\n") || !String(decoding: output, as: UTF8.self).contains("PORT ") {
-                let piece = try process.read(upTo: 4096)
-                guard !piece.isEmpty else { throw Unavailable(output: String(decoding: output, as: UTF8.self)) }
-                output += piece
+            let server = Task<Void, any Swift.Error> {
+                defer { answer.finish() }
+                _ = try await Process.Spawn.running(configuration) { child throws in
+                    var reader = child.output.take()!
+                    var said: [UInt8] = []
+                    var ended = false
+                    while !ended, said.last != UInt8(ascii: "\n") || !String(decoding: said, as: UTF8.self).contains("PORT ") {
+                        let next = try await Stream.Laws.read(once: &reader, maximum: 4096)
+                        said += next.bytes.map { UInt8(bitPattern: $0) }
+                        ended = next.ended
+                    }
+                    answer.yield(said)
+                    try await child.exited()
+                    await reader.close()
+                }
+            }
+            var iterator = answers.makeAsyncIterator()
+            let output = await iterator.next() ?? []
+            guard output.last == UInt8(ascii: "\n"), String(decoding: output, as: UTF8.self).contains("PORT ") else {
+                throw Unavailable(output: String(decoding: output, as: UTF8.self))
             }
             let text = String(decoding: output, as: UTF8.self)
             guard let port = text.split(separator: "PORT ").last.flatMap({ UInt16($0.dropLast(), radix: 16) }) else {
@@ -60,7 +81,7 @@
             let connection = accepted.connection
             self.port = IETF.RFC.`768`.Port(port)
             self.trust = trust
-            self.process = process
+            self.server = server
             self.end = consume connection
         }
     }

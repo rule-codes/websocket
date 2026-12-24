@@ -62,7 +62,8 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/io", branch: "main"),
         .package(url: "https://github.com/rule-codes/ip-address", branch: "main"),
         .package(url: "https://github.com/rule-codes/kernel", branch: "main"),
-        .package(url: "https://github.com/rule-codes/process", branch: "main"),
+        .package(url: "https://github.com/rule-codes/thread", branch: "main", traits: ["Event"]),
+        .package(url: "https://github.com/rule-codes/process", branch: "main", traits: ["IO"]),
         .package(url: "https://github.com/rule-codes/random", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/socket",
@@ -149,6 +150,7 @@ let package = Package(
         .testTarget(
             name: "WebSocket Client Tests",
             dependencies: [
+                .product(name: "Thread Event Stream", package: "thread", condition: .when(platforms: [.linux], traits: ["Client"])),
                 .target(name: "WebSocket"),
                 .target(name: "WebSocket Client"),
                 .product(name: "Byte", package: "byte", condition: .when(traits: ["Client"])),
