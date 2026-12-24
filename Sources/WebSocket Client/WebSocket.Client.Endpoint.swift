@@ -60,9 +60,16 @@
 
         private func socket() async throws(WebSocket.Client.Error) -> Socket.Connection {
             let addresses: [IP.Address]
-            do throws(Either<IETF.RFC.`1035`.Domain.Error, DNS.Resolver.System.Failure>) {
+            do throws(Either<DNS.Resolver.Host.Error, DNS.Resolver.System.Failure>) {
                 addresses = try await DNS.Resolver.System().addresses(of: host)
-            } catch { throw .unresolved }
+            } catch {
+                switch error {
+                case .left(.unsupportedAddressMechanism(let versionFlag)):
+                    throw .unsupportedAddressMechanism(versionFlag: versionFlag)
+
+                case .left(.domain), .right: throw .unresolved
+                }
+            }
             let io: IO<Socket.Capabilities>
             do throws(Socket.Failure) { io = try .platform() } catch { throw .unreachable }
             let port = IETF.RFC.`768`.Port(port.value)
@@ -74,7 +81,8 @@
         private func reference() throws(WebSocket.Client.Error) -> IETF.RFC.`9525`.Reference {
             switch host {
             case .ipv4(let address): return .ipv4(address)
-            case .ipv6(let address): return .ipv6(address.address)
+            case .ipv6(let address): return .ipv6(address)
+            case .ipvFuture(let literal): throw .unsupportedAddressMechanism(versionFlag: literal.versionFlag)
 
             case .registeredName(let name):
                 do throws(IETF.RFC.`1123`.Domain.Error) { return .dns(try IETF.RFC.`1123`.Domain(name)) } catch { throw .address }

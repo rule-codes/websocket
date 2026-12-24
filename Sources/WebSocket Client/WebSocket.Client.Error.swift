@@ -12,6 +12,7 @@
             case field(IETF.RFC.`9110`.Field.Name)
             case random(Random.Error)
             case unresolved
+            case unsupportedAddressMechanism(versionFlag: Swift.String)
             case unreachable
             case secure(TLS.Error)
             case request(IETF.RFC.`9112`.Request.Head.Error)

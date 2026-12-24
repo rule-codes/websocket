@@ -143,6 +143,15 @@
         }
 
         @Test
+        func `an address of an unknown version is an unsupported mechanism`() async throws {
+            await #expect {
+                try await Self.client.open(.init("ws://[v1.fe80::a+en1]/")) { _ in }
+            } throws: { error in
+                "\(error)".contains("unsupportedAddressMechanism(versionFlag: \"1\")")
+            }
+        }
+
+        @Test
         func `a field that belongs to the handshake is refused`() async throws {
             let ends = Stream.Memory.pair()
             let headers: IETF.RFC.`9110`.Message.Headers = [.init(name: .webSocketKey, value: .init(unchecked: "x"))]
