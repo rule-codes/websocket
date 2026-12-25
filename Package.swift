@@ -21,6 +21,7 @@ let package = Package(
         .trait(name: "Server", description: "WebSocket Server: the answer of HTTP Server that hands a connection to WebSocket"),
     ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
         .package(url: "https://github.com/rule-codes/async", branch: "main"),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
@@ -90,6 +91,7 @@ let package = Package(
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
                 .product(name: "Random", package: "random"),
                 .product(name: "Stream", package: "stream"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .target(

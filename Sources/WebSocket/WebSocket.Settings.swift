@@ -1,29 +1,17 @@
 public import Cardinal
+import Product_Macro
 
 extension WebSocket {
+    @Memberwise
     public struct Settings: Hashable, Sendable {
-        public var frame: Cardinal
+        public var frame: Cardinal = 1_048_576
 
-        public var message: Cardinal
+        public var message: Cardinal = 1_048_576
 
-        public var fragment: Cardinal
+        public var fragment: Cardinal = 65_536
 
-        public var heartbeat: Heartbeat?
+        public var heartbeat: Heartbeat? = .standard
 
-        public var farewell: Duration
-
-        public init(
-            frame: Cardinal = 1_048_576,
-            message: Cardinal = 1_048_576,
-            fragment: Cardinal = 65_536,
-            heartbeat: Heartbeat? = .standard,
-            farewell: Duration = .seconds(5)
-        ) {
-            self.frame = frame
-            self.message = message
-            self.fragment = fragment
-            self.heartbeat = heartbeat
-            self.farewell = farewell
-        }
+        public var farewell: Duration = .seconds(5)
     }
 }
