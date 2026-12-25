@@ -46,8 +46,8 @@
         ) throws(Error) -> IETF.RFC.`6455`.Handshake {
             guard let host = address.host, host != .registeredName(""), address.unheldPort == nil else { throw .address }
             let path: IETF.RFC.`3986`.URI.Path
-            if let given = address.path, !given.isEmpty {
-                path = given
+            if !address.path.isEmpty {
+                path = address.path
             } else {
                 do throws(IETF.RFC.`3986`.URI.Path.Error) { path = try IETF.RFC.`3986`.URI.Path("/") } catch { throw .address }
             }
