@@ -61,6 +61,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ietf-rfc-9525", branch: "main"),
         .package(url: "https://github.com/rule-codes/io", branch: "main"),
         .package(url: "https://github.com/rule-codes/ip-address", branch: "main"),
+        .package(url: "https://github.com/rule-codes/json", branch: "main"),
         .package(url: "https://github.com/rule-codes/kernel", branch: "main"),
         .package(url: "https://github.com/rule-codes/thread", branch: "main", traits: ["Event"]),
         .package(url: "https://github.com/rule-codes/process", branch: "main", traits: ["IO"]),
@@ -132,6 +133,22 @@ let package = Package(
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110", condition: .when(traits: ["Server"])),
                 .product(name: "Clock Concurrency", package: "clock", condition: .when(traits: ["Server"])),
             ]
+        ),
+        .executableTarget(
+            name: "websocket-autobahn",
+            dependencies: [
+                .target(name: "WebSocket"),
+                .target(name: "WebSocket Client"),
+                .target(name: "WebSocket Server"),
+                .product(name: "HTTP", package: "http", condition: .when(traits: ["Server"])),
+                .product(name: "HTTP Server", package: "http-server", condition: .when(traits: ["Server"])),
+                .product(name: "HTTP Server Socket", package: "http-server", condition: .when(traits: ["Server"])),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["Client", "Server"])),
+                .product(name: "IETF RFC 6455", package: "ietf-rfc-6455", condition: .when(traits: ["Client", "Server"])),
+                .product(name: "JSON", package: "json", condition: .when(traits: ["Client", "Server"])),
+                .product(name: "TLS", package: "tls", condition: .when(traits: ["Client"])),
+            ],
+            path: "Tests/Autobahn/Echo"
         ),
         .testTarget(
             name: "WebSocket Tests",

@@ -25,3 +25,39 @@ jobs:
     if: ${{ !github.event.repository.private }}
     name: ci / matrix
     uses: rule-codes/.github/.github/workflows/swift-ci.yml@main
+
+  autobahn:
+    name: Autobahn
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      SUITE: mirror.gcr.io/crossbario/autobahn-testsuite@sha256:519915fb568b04c9383f70a1c405ae3ff44ab9e35835b085239c258b6fac3074
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Take rule
+        uses: rule-codes/.github/.github/actions/rule@main
+        with:
+          into: ""
+      - name: Build the echo program
+        run: |
+          mkdir reports
+          docker run -d --name swift --network host -v "$PWD:/w" -w /w -v "$RUNNER_TEMP/rule:/rule:ro" \
+            mirror.gcr.io/library/swift:6.4 sleep infinity
+          docker exec swift bash -c '/rule/rule codes libraries && swift build --enable-all-traits --product websocket-autobahn'
+          docker exec swift bash -c 'cp "$(swift build --enable-all-traits --show-bin-path)/websocket-autobahn" /usr/local/bin/'
+      - name: Test the server
+        run: |
+          docker exec -d swift websocket-autobahn server 9001
+          timeout 30 bash -c 'until (exec 3<>/dev/tcp/127.0.0.1/9001) 2>/dev/null; do sleep 0.1; done'
+          docker run --rm --network host -v "$PWD/Tests/Autobahn:/config" -v "$PWD/reports:/reports" "$SUITE" \
+            wstest -m fuzzingclient -s /config/fuzzingclient.json
+          docker exec -i swift websocket-autobahn judge server < reports/server/index.json
+      - name: Test the client
+        if: ${{ !cancelled() }}
+        run: |
+          docker run -d --name suite --network host -v "$PWD/Tests/Autobahn:/config" -v "$PWD/reports:/reports" "$SUITE" \
+            wstest -m fuzzingserver -s /config/fuzzingserver.json
+          timeout 30 bash -c 'until (exec 3<>/dev/tcp/127.0.0.1/9002) 2>/dev/null; do sleep 0.1; done'
+          docker exec swift websocket-autobahn client ws://127.0.0.1:9002
+          docker exec -i swift websocket-autobahn judge client < reports/client/index.json
