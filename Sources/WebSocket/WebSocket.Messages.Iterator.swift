@@ -17,3 +17,5 @@ extension WebSocket.Messages.Iterator: AsyncIteratorProtocol {
         try await line.next()
     }
 }
+
+extension WebSocket.Messages.Iterator: Swift.Sendable {}

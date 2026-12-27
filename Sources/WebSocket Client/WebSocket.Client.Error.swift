@@ -23,4 +23,7 @@
             case expired
         }
     }
+
+    extension WebSocket.Client.Error: Swift.Equatable {}
+    extension WebSocket.Client.Error: Swift.Hashable {}
 #endif
