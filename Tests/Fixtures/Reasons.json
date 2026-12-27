@@ -54,5 +54,40 @@
     "claim": "unreachable",
     "reason": "Frame refuses a reserved opcode, a control frame that is not final and a payload over 125 bytes. `take` calls this function with ping and an empty payload, or with pong and the payload of a ping that Frame.Reader let in, which refuses one over 125 bytes. The initializer throws, so the compiler asks for the catch.",
     "writer": 10088
+  },
+  {
+    "place": "Sources/WebSocket Client/WebSocket.Client.swift within call",
+    "digest": "3e94e45dde822936-3b49556690e43144",
+    "claim": "precondition",
+    "reason": "InstantProtocol fixes advanced(by:), which can neither throw nor return nothing, and it makes the deadline that `deadline(in:)` hands on. `deadline(in:)` adds at most Int64.max / 2 seconds and gives .never for more, so only a clock given by the caller whose own `now` is within that of its last instant stops here. An exit test holds the boundary.",
+    "writer": 10088
+  },
+  {
+    "place": "Sources/WebSocket Server/WebSocket.reply.swift leave unseen",
+    "digest": "7fe385b85403d7ba-80395e33bb9cb17d",
+    "claim": "safe",
+    "reason": "AsyncStream.makeAsyncIterator() takes every stream and states no condition: it hands the stream's context to a new iterator. `stop` is the parameter of `leave`, which makes one iterator and awaits it once.",
+    "writer": 10088
+  },
+  {
+    "place": "Sources/WebSocket/Clock.Protocol where Duration is Swift.Duration.swift deadline index",
+    "digest": "70eaa8edf9f7da79-ff9e6ff32296280e",
+    "claim": "precondition",
+    "reason": "InstantProtocol fixes advanced(by:), which can neither throw nor return nothing. The condition before it adds at most Int64.max / 2 seconds and gives .never for more, so the clock must have an instant that far from its `now`; only one given by the caller and set near its last instant has none. An exit test holds the boundary.",
+    "writer": 10088
+  },
+  {
+    "place": "Sources/WebSocket/Clock.Protocol where Duration is Swift.Duration.swift wait call",
+    "digest": "aa9c3cdb4d585134-c0e321f6c2f6d52c",
+    "claim": "precondition",
+    "reason": "InstantProtocol fixes advanced(by:), which can neither throw nor return nothing, and it makes the deadline of `deadline(in:)`. That adds at most Int64.max / 2 seconds and gives .never for more, so only a clock given by the caller whose own `now` is within that of its last instant stops here. An exit test holds the boundary.",
+    "writer": 10088
+  },
+  {
+    "place": "Sources/WebSocket/WebSocket.Line.swift beat call",
+    "digest": "a7a4dd94cd3d99a6-0fbdcbc5f63b94dd",
+    "claim": "precondition",
+    "reason": "The clock's own sleep(until:tolerance:), which _Concurrency.Clock fixes, has no error for an instant it cannot name. The instant comes from `deadline(in:)`, which adds at most Int64.max / 2 seconds and gives nothing for more, so only a clock given by the caller and set near its last instant stops here. An exit test holds the boundary.",
+    "writer": 10088
   }
 ]

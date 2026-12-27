@@ -19,4 +19,18 @@ import WebSocket
     func `a wait that no clock can reach never ends, and one below zero is over`(limit: Duration, deadline: Clock.Deadline<Clock.Test.Instant>) {
         #expect(Clock.Test().deadline(in: limit) == deadline)
     }
+
+    #if os(macOS) || os(Linux)
+        @Test
+        func `a clock at its last instant has no later one`() async {
+            let last = Clock.Test()
+            await last.advance(by: .seconds(Int64.max))
+            #expect(last.deadline(in: .zero) == .at(last.now))
+            await #expect(processExitsWith: .failure) {
+                let last = Clock.Test()
+                await last.advance(by: .seconds(Int64.max))
+                _ = last.deadline(in: .seconds(1))
+            }
+        }
+    #endif
 }
