@@ -182,6 +182,7 @@ let package = Package(
                 .product(name: "IO", package: "io", condition: .when(traits: ["Client"])),
                 .product(name: "Kernel", package: "kernel", condition: .when(traits: ["Client"])),
                 .product(name: "Process", package: "process", condition: .when(platforms: [.linux], traits: ["Client"])),
+                .product(name: "Random", package: "random", condition: .when(traits: ["Client"])),
                 .product(name: "Socket", package: "socket", condition: .when(traits: ["Client"])),
                 .product(name: "Socket Event", package: "socket", condition: .when(traits: ["Client"])),
                 .product(name: "Stream", package: "stream", condition: .when(traits: ["Client"])),

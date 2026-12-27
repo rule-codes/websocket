@@ -34,6 +34,9 @@ extension WebSocket {
                 await connection.close(.plain(.internalError))
             }
         }
-        return try result.get()
+        switch result {
+        case .success(let value): return value
+        case .failure(let error): throw error
+        }
     }
 }

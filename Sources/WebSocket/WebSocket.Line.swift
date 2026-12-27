@@ -33,7 +33,7 @@ extension WebSocket {
 
         var written = 0
 
-        var pongs: [[Byte]] = []
+        var pongs: ArraySlice<[Byte]> = []
 
         var isPinging = false
 
@@ -155,7 +155,7 @@ extension WebSocket.Line {
             await deliver(message)
 
         case .ping(let payload):
-            if pongs.count == Self.pongs { pongs.removeFirst() }
+            if pongs.count == Self.pongs { _ = pongs.popFirst() }
             pongs.append(payload)
 
         case .close(let close):
@@ -273,8 +273,7 @@ extension WebSocket.Line {
 
     private func take() throws(Random.Error) -> IETF.RFC.`6455`.Frame? {
         if closing.sent == nil, let close = farewell { return try say(close) }
-        if closing.received == nil, let payload = pongs.first {
-            pongs.removeFirst()
+        if closing.received == nil, let payload = pongs.popFirst() {
             return control(.pong, payload, try mask())
         }
         guard closing.sent == nil else { return nil }

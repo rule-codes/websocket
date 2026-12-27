@@ -1,0 +1,58 @@
+[
+  {
+    "place": "Sources/WebSocket Client/WebSocket.Client.shake.swift WebSocket.Client.handshake unrun",
+    "digest": "6577cc3494b39abb",
+    "claim": "unreachable",
+    "reason": "The only path parsed here is the constant \"/\", written on this line, and it is a valid path. URI.Path has no other way to make it from outside its package, and its initializer throws, so the compiler asks for the catch.",
+    "writer": 10088
+  },
+  {
+    "place": "Sources/WebSocket Client/WebSocket.Client.shake.swift WebSocket.Client.key unrun",
+    "digest": "605a4411f9d3511b",
+    "claim": "unreachable",
+    "reason": "`nonce` is made two statements above with a count of 16 and only filled in place, and Handshake.Key(nonce:) gives nil for another count alone. The optional result asks for the branch.",
+    "writer": 10088
+  },
+  {
+    "place": "Sources/WebSocket Client/WebSocket.Client.swift WebSocket.Client.open unrun",
+    "digest": "ce011fa67133628a",
+    "claim": "unreachable",
+    "reason": "`stream` is set directly before `within`, which calls its closure once, and nothing else takes it. A value that may not be copied can be handed to a closure that is not consuming only through an optional, so the compiler asks for the branch.",
+    "writer": 10088
+  },
+  {
+    "place": "Sources/WebSocket Server/WebSocket.reply.swift WebSocket.reply unrun",
+    "digest": "d9e48a62b7e83b23",
+    "claim": "unreachable",
+    "reason": "The only other error is Switch.Refusal.notOffered, for a request that does not offer the upgrade. Handshake(request, version:), the first statement of the do, has by then required the method GET, `upgrade` in Connection and `websocket` in Upgrade, the same three things. The two errors have two types, so the compiler asks for the general catch.",
+    "writer": 10088
+  },
+  {
+    "place": "Sources/WebSocket/Clock.Protocol where Duration is Swift.Duration.swift Clock.`Protocol`.wait unrun",
+    "digest": "c2c531f7597d152b",
+    "claim": "unreachable",
+    "reason": "`work` cannot throw, so its Failure is Never and Clock.Interruption<Never> has no value: both its cases hold a Never. `within` still says that it throws, so the compiler asks for the catch.",
+    "writer": 10088
+  },
+  {
+    "place": "Sources/WebSocket/IETF.RFC.6455.Close.swift IETF.RFC.`6455`.Close.plain unrun",
+    "digest": "92e4cb6bab6b1d2d",
+    "claim": "unreachable",
+    "reason": "Close(_:) refuses a code that may not be sent and a reason that is too long. This function is internal, gives no reason, and its callers hand over normalClosure, goingAway, internalError or the code of a Violation, which are all codes that may be sent. The initializer throws, so the compiler asks for the catch.",
+    "writer": 10088
+  },
+  {
+    "place": "Sources/WebSocket/WebSocket.Line.swift WebSocket.Line.say unrun",
+    "digest": "0a8388438332e7fc",
+    "claim": "unreachable",
+    "reason": "Closing.send(_:) refuses when a close was sent or the connection ended. `take` calls this function only while closing.sent is nil, and `part` calls `take` only while the line is not over, which an ended line is; nothing in between waits. The method throws, so the compiler asks for the catch.",
+    "writer": 10088
+  },
+  {
+    "place": "Sources/WebSocket/WebSocket.Line.swift WebSocket.Line.control unrun",
+    "digest": "04627283cbc3d5af",
+    "claim": "unreachable",
+    "reason": "Frame refuses a reserved opcode, a control frame that is not final and a payload over 125 bytes. `take` calls this function with ping and an empty payload, or with pong and the payload of a ping that Frame.Reader let in, which refuses one over 125 bytes. The initializer throws, so the compiler asks for the catch.",
+    "writer": 10088
+  }
+]
