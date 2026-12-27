@@ -4,7 +4,7 @@
     public import IETF_RFC_3986
     import IETF_RFC_6455
     public import IETF_RFC_9110
-    public import Kernel
+    internal import Kernel
     public import Random
     public import Stream
     public import TLS
