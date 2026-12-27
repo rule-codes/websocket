@@ -101,7 +101,8 @@ import WebSocket
         var end: Stream.Memory.Duplex? = ends.first
         async let run = serve(&end, quiet) { connection in
             var received: [Message] = []
-            for try await message in connection.messages { received.append(message) }
+            var messages = connection.messages.makeAsyncIterator()
+            while let message = try await messages.next() { received.append(message) }
             return received
         }
         try await peer.send(Peer.Frame(fin: false, opcode: .text, mask: mask, payload: [Byte](utf8: "one ")))
