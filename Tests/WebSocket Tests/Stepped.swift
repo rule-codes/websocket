@@ -12,7 +12,10 @@ struct Stepped: Clock.`Protocol` {
         try await base.sleep(until: deadline, tolerance: tolerance)
     }
 
-    func step() async {
-        for await deadline in sleeps.stream { return await base.advance(to: deadline) }
+    func deadline() async -> Clock.Test.Instant {
+        for await deadline in sleeps.stream { return deadline }
+        return base.now
     }
+
+    func step() async { await base.advance(to: await deadline()) }
 }

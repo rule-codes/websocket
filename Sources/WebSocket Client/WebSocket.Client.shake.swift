@@ -82,14 +82,9 @@
             if let field = headers.first(where: { reserved.contains($0.name) }) { throw .field(field.name) }
             var request: IETF.RFC.`9110`.Message.Request<Never> = handshake.request()
             for field in headers { request.headers.append(field) }
-            guard case .origin(let path, let query) = request.target else { throw .address }
             var bytes: [Byte] = []
             do throws(IETF.RFC.`9112`.Request.Head.Error) {
-                let head = try IETF.RFC.`9112`.Request.Head(
-                    line: IETF.RFC.`9112`.Request.Line(method: .get, target: .origin(path: path, query: query)),
-                    framing: request.headers
-                )
-                try IETF.RFC.`9112`.Request.Head.coder.serialize(head, into: &bytes)
+                try IETF.RFC.`9112`.Request.Head.coder.serialize(IETF.RFC.`9112`.Request.Head(request), into: &bytes)
             } catch {
                 throw .request(error)
             }

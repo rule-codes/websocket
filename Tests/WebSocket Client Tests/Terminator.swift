@@ -26,7 +26,7 @@
         static let script = """
             d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
             openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 2 -subj /CN=localhost \\
-              -addext subjectAltName=DNS:localhost -keyout "$d/key" -out "$d/chain" 2>/dev/null
+              -addext subjectAltName=DNS:localhost,IP:127.0.0.1 -keyout "$d/key" -out "$d/chain" 2>/dev/null
             cat "$d/chain"
             exec 3<>"/dev/tcp/127.0.0.1/$1"
             openssl s_server -accept 127.0.0.1:0 -naccept 1 -tls1_3 -quiet -cert "$d/chain" -key "$d/key" <&3 >&3 2>/dev/null &

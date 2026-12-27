@@ -43,14 +43,17 @@
             self.isSecure = scheme == .wss
         }
 
-        func connect(by tls: TLS.Client) async throws(WebSocket.Client.Error) -> Stream.Duplex<Reader, Writer> {
-            let socket = try await socket()
-            guard isSecure else { return Stream.Duplex(reader: .left(socket.reader), writer: .left(socket.writer)) }
+        func open(by tls: TLS.Client) async throws(WebSocket.Client.Error) -> Stream.Duplex<Reader, Writer> {
+            guard isSecure else {
+                let socket = try await socket()
+                return Stream.Duplex(reader: .left(socket.reader), writer: .left(socket.writer))
+            }
             let reference = try reference()
+            let socket = try await socket()
             let secure: TLS.Connection<Socket.Reader, Socket.Writer>
             do throws(TLS.Failure<Socket.Failure>) { secure = try await tls.connect(socket, to: reference) } catch {
                 switch error {
-                case .left: throw .lost
+                case .left, .right(.cut): throw .lost
                 case .right(let error): throw .secure(error)
                 }
             }
@@ -70,11 +73,9 @@
                 case .left(.domain), .right: throw .unresolved
                 }
             }
-            let io: IO<Socket.Capabilities>
-            do throws(Socket.Failure) { io = try .platform() } catch { throw .unreachable }
             let port = IETF.RFC.`768`.Port(port.value)
-            do throws(Socket.Unreachable) {
-                return try await Socket.connect(toFirstOf: addresses.map { Socket.Address($0, port: port) }, io: io)
+            do throws(any Swift.Error) {
+                return try await Socket.connect(toFirstOf: addresses.map { Socket.Address($0, port: port) }, io: .platform())
             } catch { throw .unreachable }
         }
 

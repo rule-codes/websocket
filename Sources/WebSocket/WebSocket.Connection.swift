@@ -28,14 +28,8 @@ extension WebSocket.Connection {
     @discardableResult
     public func close(_ close: IETF.RFC.`6455`.Close = .normal) async -> IETF.RFC.`6455`.Closing {
         await line.leave(close)
-        await wait(on: clock)
+        await clock.wait(maximum: farewell) { await line.over() }
         if !Task.isCancelled, await !line.isOver { await line.end() }
         return await line.closing
-    }
-
-    private func wait(on clock: some Clock.`Protocol`<Duration>) async {
-        do throws(Clock.Interruption<Never>) {
-            try await clock.within(farewell) { () async throws(Never) in await line.over() }
-        } catch {}
     }
 }

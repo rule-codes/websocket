@@ -101,8 +101,8 @@ extension WebSocket.Line {
     }
 
     func fail(_ reason: WebSocket.Failure, saying close: IETF.RFC.`6455`.Close?) {
-        guard !closing.ended, failure == nil else { return }
-        failure = reason
+        guard !closing.ended else { return }
+        if failure == nil { failure = reason }
         if let close {
             if closing.sent == nil { farewell = close }
         } else {
@@ -126,7 +126,13 @@ extension WebSocket.Line {
         _ reader: inout Reader?,
         settings: WebSocket.Settings
     ) async where Reader.End == Void {
-        guard let below = reader.take() else { return }
+        if let reader = reader.take() { await read(reader, settings: settings) }
+    }
+
+    nonisolated private func read<Reader: Stream.Reader & Sendable & ~Copyable>(
+        _ below: consuming Reader,
+        settings: WebSocket.Settings
+    ) async where Reader.End == Void {
         let decoder = WebSocket.Decoder(role: role, settings: settings)
         var arrivals = Stream.Messages(below, decoder, limit: 32_768, piece: 16_384)
         do throws(Stream.Messages<Reader, WebSocket.Decoder>.Failure) {
@@ -150,7 +156,6 @@ extension WebSocket.Line {
             await deliver(message)
 
         case .ping(let payload):
-            guard closing.received == nil else { return }
             if pongs.count == Self.pongs { pongs.removeFirst() }
             pongs.append(payload)
 
@@ -193,7 +198,12 @@ extension WebSocket.Line {
     nonisolated func write<Writer: Stream.Writer & Sendable & ~Copyable>(
         _ writer: inout Writer?
     ) async where Writer.End == Void {
-        guard var writer = writer.take() else { return }
+        if let writer = writer.take() { await write(writer) }
+    }
+
+    nonisolated private func write<Writer: Stream.Writer & Sendable & ~Copyable>(
+        _ writer: consuming Writer
+    ) async where Writer.End == Void {
         do throws(Writer.Failure) {
             while let bytes = await part() { try await writer.write(bytes.span) }
         } catch {
@@ -337,11 +347,10 @@ extension WebSocket.Line {
     nonisolated func beat(_ heartbeat: WebSocket.Heartbeat?, clock: some Clock.`Protocol`<Duration>) async {
         guard let heartbeat else { return }
         while true {
-            do { try await clock.sleep(for: heartbeat.interval) } catch { return }
+            guard let next = clock.deadline(in: heartbeat.interval).instant else { return }
+            do { try await clock.sleep(until: next, tolerance: nil) } catch { return }
             guard let mark = await ping() else { return }
-            do throws(Clock.Interruption<Never>) {
-                try await clock.within(heartbeat.patience) { () async throws(Never) in await sound(after: mark) }
-            } catch {}
+            await clock.wait(maximum: heartbeat.patience) { await sound(after: mark) }
             guard await isAlive(since: mark) else { return }
         }
     }

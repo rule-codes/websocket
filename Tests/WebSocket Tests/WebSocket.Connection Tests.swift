@@ -178,6 +178,112 @@ import WebSocket
         }
     }
 
+    @Test(arguments: [.seconds(Int64.max), Duration(attoseconds: .max)])
+    func `a heartbeat and a farewell without a limit carry a connection to its close`(endless: Duration) async throws {
+        let settings = WebSocket.Settings(heartbeat: .init(interval: endless, patience: endless), farewell: endless)
+        let (own, theirs) = try await talk(settings: settings, server: echo) { connection in await connection.close() }
+        #expect(own.isClean && own.code == .normalClosure)
+        #expect(theirs.code == .normalClosure)
+    }
+
+    @Test
+    func `what comes in after a close has reached its limit changes nothing`() async throws {
+        let ends = Stream.Memory.pair()
+        var peer = Peer(ends.second)
+        var end: Stream.Memory.Duplex? = ends.first
+        let clock = Stepped()
+        let closed = Async.Gate()
+        let heard = Async.Gate()
+        async let run = Self.close(&end, closed, until: heard, on: clock)
+        #expect(try await peer.code() == .normalClosure)
+        await clock.step()
+        await closed.wait()
+        try await peer.send(.close(mask: mask))
+        try await peer.send([0xC1, 0x80])
+        await #expect(throws: Stream.Memory.Failure.closed) { while true { try await peer.send([0]) } }
+        heard.open()
+        let (closing, failure) = await run
+        #expect(closing.ended && closing.received == nil && closing.code == .abnormalClosure)
+        #expect(failure == .closed)
+    }
+
+    private static func close(
+        _ end: inout Stream.Memory.Duplex?,
+        _ closed: Async.Gate,
+        until heard: Async.Gate,
+        on clock: Stepped
+    ) async -> (Closing, WebSocket.Failure?) {
+        await WebSocket.run(over: end.take()!, as: .server, settings: quiet, clock: clock) { connection in
+            await connection.close()
+            closed.open()
+            await heard.wait()
+            do throws(WebSocket.Failure) { try await connection.send(.text("late")) } catch { return (await connection.closing, error) }
+            return (await connection.closing, nil)
+        }
+    }
+
+    @Test
+    func `a close passes over the messages nobody took`() async throws {
+        let ends = Stream.Memory.pair(capacity: 16)
+        var peer = Peer(ends.second)
+        var end: Stream.Memory.Duplex? = ends.first
+        let filled = Async.Gate()
+        async let run = serve(&end, quiet) { connection in
+            await filled.wait()
+            return await connection.close()
+        }
+        for _ in 0..<3 { try await peer.send(.binary([Byte](repeating: Byte(0), count: 10), mask: mask)) }
+        filled.open()
+        #expect(try await peer.code() == .normalClosure)
+        try await peer.send(.close(mask: mask))
+        let closing = try await run
+        #expect(closing.sent == .normal && closing.received != nil)
+    }
+
+    @Test
+    func `a send that is under way when a close comes in is told that the connection is closed`() async throws {
+        let ends = Stream.Memory.pair(capacity: 16)
+        var peer = Peer(ends.second)
+        var end: Stream.Memory.Duplex? = ends.first
+        let settings = WebSocket.Settings(fragment: 100, heartbeat: nil)
+        let told = Async.Gate()
+        async let run: Void = serve(&end, settings) { connection in
+            await #expect(throws: WebSocket.Failure.closed) {
+                try await connection.send(.binary([Byte](repeating: Byte(0), count: 300)))
+            }
+            told.open()
+        }
+        #expect(try await peer.next()?.fin == false)
+        try await peer.send(.close(mask: mask))
+        await told.wait()
+        #expect(try await peer.code() == .normalClosure)
+        try await run
+    }
+
+    @Test
+    func `of the pings that wait for an answer the newest 32 get one`() async throws {
+        let ends = Stream.Memory.pair(capacity: 16)
+        var peer = Peer(ends.second)
+        var end: Stream.Memory.Duplex? = ends.first
+        let heard = Async.Gate()
+        async let run: Void = serve(&end, quiet) { connection in
+            async let sent: Void = connection.send(.binary([Byte](repeating: Byte(0), count: 300)))
+            for try await _ in connection.messages { break }
+            heard.open()
+            try await sent
+        }
+        #expect(try await !peer.take())
+        for number in 0..<40 as Range<UInt8> { try await peer.send(.ping([Byte(bitPattern: number)], mask: mask)) }
+        try await peer.send(.text("all", mask: mask))
+        await heard.wait()
+        #expect(try await peer.next()?.opcode == .binary)
+        var answered: [UInt8] = []
+        while let frame = try await peer.next(), frame.opcode == .pong { answered += frame.payload.map(\.bitPattern) }
+        #expect(answered == Array(8..<40))
+        try await peer.send(.close(mask: mask))
+        try await run
+    }
+
     @Test
     func `nothing is sent after a close`() async throws {
         _ = try await talk(server: echo) { connection in

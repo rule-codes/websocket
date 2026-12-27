@@ -18,7 +18,7 @@
 
         @Test(
             arguments: [
-                (nil, true), ("http://a.example:8080", true), ("http://a.example", false), ("http://b.example:8080", false), ("null", false),
+                (nil, true), ("http://a.example:8080", true), ("http://a.example", false), ("http://b.example:8080", false), ("null", false), ("http://[", false),
             ] as [(String?, Bool)]
         )
         func `the same origin is one with the host and port asked for`(origin: String?, accepted: Bool) throws {

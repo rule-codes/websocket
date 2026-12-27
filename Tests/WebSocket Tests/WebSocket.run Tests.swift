@@ -1,5 +1,6 @@
 import Byte
 import Cardinal
+import Clock_Concurrency
 import IETF_RFC_6455
 import Random
 import Stream
@@ -91,5 +92,30 @@ import WebSocket
             await #expect(throws: WebSocket.Failure.random(.entropyNotReady)) { try await connection.send(.text("a")) }
         }
         _ = consume peer
+    }
+
+    @Test
+    func `a generator that fails while a fault is told ends the connection at once with the fault`() async throws {
+        let ends = Stream.Memory.pair()
+        var peer = Peer(ends.second, role: .server)
+        try await peer.send([0xC1, 0x00])
+        let clock = Clock.Test()
+        let closing = await WebSocket.run(over: ends.first, as: .client(masking: Exhausted()), settings: quiet, clock: clock) { connection in
+            await #expect(throws: WebSocket.Failure.violation(.reservedBits)) { for try await _ in connection.messages {} }
+            return await connection.close()
+        }
+        #expect(closing.ended && closing.sent == nil)
+        _ = consume peer
+    }
+
+    @Test
+    func `a stream that fails at its finish has still closed in order`() async throws {
+        let ends = Stream.Memory.pair()
+        var peer = Peer(ends.second)
+        try await peer.send(.close(mask: mask))
+        let stream = Stream.Duplex(reader: ends.first.reader, writer: Unfinished(below: ends.first.writer))
+        let closing = await WebSocket.run(over: stream, as: .server, settings: quiet) { connection in await connection.close() }
+        #expect(closing.sent != nil && closing.received != nil)
+        #expect(try await peer.code() == .normalClosure)
     }
 }

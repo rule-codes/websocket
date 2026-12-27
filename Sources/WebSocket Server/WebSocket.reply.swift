@@ -43,7 +43,8 @@
         }
 
         private static func leave(_ connection: Connection, after stop: HTTP.Server.Responder.Switch.Stop) async {
-            for await _ in stop {}
+            var stops = stop.makeAsyncIterator()
+            _ = await stops.next()
             guard !Task.isCancelled else { return }
             await connection.close(.away)
         }

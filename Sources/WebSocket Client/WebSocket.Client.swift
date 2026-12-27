@@ -51,7 +51,7 @@
                 let handshake = try handshake(with: address, offering: subprotocols)
                 let request = try Self.request(handshake, adding: headers)
                 opened = try await within(clock) { () async throws(Error) in
-                    try await Self.shake(try await endpoint.connect(by: tls), sending: request, for: handshake)
+                    try await Self.shake(try await endpoint.open(by: tls), sending: request, for: handshake)
                 }
             } catch {
                 throw .left(error)
@@ -90,7 +90,7 @@
             _ clock: some Clock.`Protocol`<Duration>,
             _ work: () async throws(Error) -> Value
         ) async throws(Error) -> Value {
-            do throws(Clock.Interruption<Error>) { return try await clock.within(opening, work) } catch {
+            do throws(Clock.Interruption<Error>) { return try await clock.within(clock.deadline(in: opening), work) } catch {
                 switch error {
                 case .expired: throw .expired
                 case .failed(let error): throw error
