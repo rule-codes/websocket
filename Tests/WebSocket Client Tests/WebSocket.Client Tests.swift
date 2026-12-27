@@ -1,4 +1,5 @@
 #if Client && !os(Windows)
+    import Async_Promise
     import Byte
     import Clock_Concurrency
     import Either
@@ -259,6 +260,32 @@
             let message = try await Self.client.open(.init("ws://example.com:80"), over: ends.first, Self.exchange)
             #expect(message == .text("hello"))
             #expect(try await head.split(separator: "\r\n").contains("Host: example.com"))
+        }
+
+        @Test
+        func `the key is the first sixteen bytes of the generator`() async throws {
+            let ends = Stream.Memory.pair()
+            var end: Stream.Memory.Duplex? = ends.second
+            async let head = Self.echo(&end)
+            let client = WebSocket.Client(tls: Self.client.tls, settings: Self.client.settings, masking: Counting())
+            try await client.open(.init("ws://example.com"), over: ends.first) { _ in }
+            #expect(try await head.split(separator: "\r\n").contains("Sec-WebSocket-Key: AQIDBAUGBwgJCgsMDQ4PEA=="))
+        }
+
+        @Test
+        func `an opening that fails closes both halves of the stream`() async throws {
+            let ends = Stream.Memory.pair()
+            await ends.second.close()
+            let (reader, writer) = (Async.Gate(), Async.Gate())
+            let stream = Stream.Duplex(
+                reader: Watched.Reader(below: ends.first.reader, closed: reader),
+                writer: Watched.Writer(below: ends.first.writer, closed: writer)
+            )
+            var failure: WebSocket.Client.Error?
+            do throws(Either<WebSocket.Client.Error, Never>) {
+                try await Self.client.open(.init(unchecked: "ws://example.com"), over: stream) { _ in }
+            } catch { failure = error.left }
+            #expect(failure == .lost && reader.isOpen && writer.isOpen)
         }
 
         struct Broken: Swift.Error {}

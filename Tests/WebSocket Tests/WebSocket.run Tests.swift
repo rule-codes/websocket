@@ -1,3 +1,4 @@
+import Async_Promise
 import Byte
 import Cardinal
 import Clock_Concurrency
@@ -117,5 +118,32 @@ import WebSocket
         let closing = await WebSocket.run(over: stream, as: .server, settings: quiet) { connection in await connection.close() }
         #expect(closing.sent != nil && closing.received != nil)
         #expect(try await peer.code() == .normalClosure)
+    }
+
+    @Test
+    func `a connection that is lost closes both halves of its stream`() async throws {
+        let ends = Stream.Memory.pair()
+        await ends.second.close()
+        let (reader, writer) = (Async.Gate(), Async.Gate())
+        let stream = Stream.Duplex(
+            reader: Watched.Reader(below: ends.first.reader, closed: reader),
+            writer: Watched.Writer(below: ends.first.writer, closed: writer)
+        )
+        await WebSocket.run(over: stream, as: .server, settings: quiet) { connection in
+            _ = await #expect(throws: WebSocket.Failure.lost) { for try await _ in connection.messages {} }
+        }
+        #expect(reader.isOpen && writer.isOpen)
+    }
+
+    @Test
+    func `a stream that no longer takes bytes ends the connection, also when it still gives them`() async throws {
+        let ends = Stream.Memory.pair()
+        let peer = Peer(ends.second)
+        let stream = Stream.Duplex(reader: ends.first.reader, writer: Unwritten())
+        await WebSocket.run(over: stream, as: .server, settings: quiet) { connection in
+            await #expect(throws: WebSocket.Failure.lost) { try await connection.send(.text("a")) }
+            _ = await #expect(throws: WebSocket.Failure.lost) { for try await _ in connection.messages {} }
+        }
+        _ = consume peer
     }
 }

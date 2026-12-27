@@ -169,6 +169,7 @@ let package = Package(
         .testTarget(
             name: "WebSocket Client Tests",
             dependencies: [
+                .product(name: "Async Promise", package: "async", condition: .when(traits: ["Client"])),
                 .product(name: "Thread Event Stream", package: "thread", condition: .when(platforms: [.linux], traits: ["Client"])),
                 .target(name: "WebSocket"),
                 .target(name: "WebSocket Client"),

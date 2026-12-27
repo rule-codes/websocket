@@ -151,6 +151,7 @@ import WebSocket
         async let run = Self.close(&end, after: started, on: clock)
         #expect(try await !peer.take())
         started.open()
+        if capacity > 100 { #expect(try await peer.code() == .normalClosure) }
         await clock.step()
         let (closing, failure) = try await run
         #expect(closing.ended && !closing.isClean && closing.code == .abnormalClosure)

@@ -150,7 +150,6 @@ extension WebSocket.Line {
 
     func hear(_ event: IETF.RFC.`6455`.Event?) async {
         heard += 1
-        change()
         switch event {
         case .message(let message):
             await deliver(message)
@@ -164,7 +163,7 @@ extension WebSocket.Line {
             farewell = closing.answer
 
         case .pong, nil:
-            return
+            break
         }
         change()
     }
@@ -252,7 +251,6 @@ extension WebSocket.Line {
 
         case .farewell:
             hasSaidFarewell = true
-            change()
 
         case .part, nil:
             break
@@ -316,7 +314,6 @@ extension WebSocket.Line {
         frames = []
         queue = []
         current = .farewell
-        change()
         return close.frame(mask: mask)
     }
 
@@ -351,7 +348,7 @@ extension WebSocket.Line {
             do { try await clock.sleep(until: next, tolerance: nil) } catch { return }
             guard let mark = await ping() else { return }
             await clock.wait(maximum: heartbeat.patience) { await sound(after: mark) }
-            guard await isAlive(since: mark) else { return }
+            await judge(since: mark)
         }
     }
 
@@ -366,10 +363,7 @@ extension WebSocket.Line {
         while heard == mark, !isBlocked, isOpen, !Task.isCancelled { await wait() }
     }
 
-    private func isAlive(since mark: Int) -> Bool {
-        guard !Task.isCancelled else { return false }
-        guard heard == mark, !isBlocked, isOpen else { return true }
-        fail(.silent, saying: nil)
-        return false
+    private func judge(since mark: Int) {
+        if heard == mark, !isBlocked, isOpen, !Task.isCancelled { fail(.silent, saying: nil) }
     }
 }
