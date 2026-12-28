@@ -56,31 +56,10 @@
     "writer": 10088
   },
   {
-    "place": "Sources/WebSocket Client/WebSocket.Client.swift within call",
-    "digest": "3e94e45dde822936-3b49556690e43144",
-    "claim": "precondition",
-    "reason": "InstantProtocol fixes advanced(by:), which can neither throw nor return nothing, and it makes the deadline that `deadline(in:)` hands on. `deadline(in:)` adds at most Int64.max / 2 seconds and gives .never for more, so only a clock given by the caller whose own `now` is within that of its last instant stops here. An exit test holds the boundary.",
-    "writer": 10088
-  },
-  {
-    "place": "Sources/WebSocket Server/WebSocket.reply.swift leave unseen",
-    "digest": "7fe385b85403d7ba-80395e33bb9cb17d",
-    "claim": "safe",
-    "reason": "AsyncStream.makeAsyncIterator() takes every stream and states no condition: it hands the stream's context to a new iterator. `stop` is the parameter of `leave`, which makes one iterator and awaits it once.",
-    "writer": 10088
-  },
-  {
     "place": "Sources/WebSocket/Clock.Protocol where Duration is Swift.Duration.swift wait call",
     "digest": "aa9c3cdb4d585134-c0e321f6c2f6d52c",
     "claim": "precondition",
     "reason": "InstantProtocol fixes advanced(by:), which can neither throw nor return nothing, and it makes the deadline of `deadline(in:)`. That adds at most Int64.max / 2 seconds and gives .never for more, so only a clock given by the caller whose own `now` is within that of its last instant stops here. An exit test holds the boundary.",
-    "writer": 10088
-  },
-  {
-    "place": "Sources/WebSocket/WebSocket.Line.swift beat call",
-    "digest": "a7a4dd94cd3d99a6-0fbdcbc5f63b94dd",
-    "claim": "precondition",
-    "reason": "The clock's own sleep(until:tolerance:), which _Concurrency.Clock fixes, has no error for an instant it cannot name. The instant comes from `deadline(in:)`, which adds at most Int64.max / 2 seconds and gives nothing for more, so only a clock given by the caller and set near its last instant stops here. An exit test holds the boundary.",
     "writer": 10088
   },
   {
@@ -98,31 +77,10 @@
     "writer": 10088
   },
   {
-    "place": "Sources/WebSocket Client/WebSocket.Client.swift within call",
-    "digest": "46939cfb01b67647-3b49556690e43144",
-    "claim": "precondition",
-    "reason": "`opening` is a wait on `clock`, and the clock is the caller's own, given to the initializer of WebSocket.Client. A wait needs an instant that InstantProtocol's advanced(by:) makes, which can neither throw nor return nothing. `deadline(in:)` never asks for one more than Int64.max / 2 seconds away, so the clock must not stand nearer than the limit to its last instant. An exit test holds the boundary.",
-    "writer": 10088
-  },
-  {
-    "place": "Sources/WebSocket/Clock.Protocol where Duration is Swift.Duration.swift wait call",
-    "digest": "e9cdcb4c65ae0154-c0e321f6c2f6d52c",
-    "claim": "precondition",
-    "reason": "This function waits on the clock it extends, whichever its caller has. A wait needs an instant that InstantProtocol's advanced(by:) makes, which can neither throw nor return nothing. `deadline(in:)` never asks for one more than Int64.max / 2 seconds away, so the clock must not stand nearer than the limit to its last instant. An exit test holds the boundary.",
-    "writer": 10088
-  },
-  {
     "place": "Sources/WebSocket/WebSocket.Connection.swift close call",
     "digest": "e77832f9ceea43c7-875b6455511c86e9",
     "claim": "precondition",
     "reason": "The close waits for its answer on the clock that was given to WebSocket.run. A wait needs an instant that InstantProtocol's advanced(by:) makes, which can neither throw nor return nothing. `deadline(in:)` never asks for one more than Int64.max / 2 seconds away, so the clock must not stand nearer than the limit to its last instant. An exit test holds the boundary.",
-    "writer": 10088
-  },
-  {
-    "place": "Sources/WebSocket/WebSocket.Line.swift beat call",
-    "digest": "9b4fa523a6e0af53-0fbdcbc5f63b94dd",
-    "claim": "precondition",
-    "reason": "The heartbeat waits between two pings on the clock that was given to WebSocket.run. A wait needs an instant that InstantProtocol's advanced(by:) makes, which can neither throw nor return nothing. `deadline(in:)` never asks for one more than Int64.max / 2 seconds away, so the clock must not stand nearer than the limit to its last instant. An exit test holds the boundary.",
     "writer": 10088
   },
   {
@@ -194,5 +152,47 @@
     "claim": "precondition",
     "reason": "The close at the stop of the server waits on the clock that was given to WebSocket.reply. A wait needs an instant that InstantProtocol's advanced(by:) makes, which can neither throw nor return nothing. `deadline(in:)` never asks for one more than Int64.max / 2 seconds away, so the clock must not stand nearer than the limit to its last instant. An exit test holds the boundary.",
     "writer": 10088
+  },
+  {
+    "place": "Sources/WebSocket Client/WebSocket.Client.swift within call",
+    "digest": "f246a3d7c7c24ebf-b247b419de1705e4",
+    "claim": "precondition",
+    "reason": "`opening` is a wait on `clock`, and the clock is the caller's own, given to the initializer of WebSocket.Client. A wait needs an instant that InstantProtocol's advanced(by:) makes, which can neither throw nor return nothing. `deadline(in:)` never asks for one more than Int64.max / 2 seconds away, so the clock must not stand nearer than the limit to its last instant. An exit test holds the boundary.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/WebSocket Client/WebSocket.Client.swift within call",
+    "digest": "e09b78e65758b046-b247b419de1705e4",
+    "claim": "precondition",
+    "reason": "InstantProtocol fixes advanced(by:), which can neither throw nor return nothing, and it makes the deadline that `deadline(in:)` hands on. `deadline(in:)` adds at most Int64.max / 2 seconds and gives .never for more, so only a clock given by the caller whose own `now` is within that of its last instant stops here. An exit test holds the boundary.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/WebSocket Server/WebSocket.reply.swift leave unseen",
+    "digest": "88228ac332cdd391-80395e33bb9cb17d",
+    "claim": "safe",
+    "reason": "AsyncStream.makeAsyncIterator() takes every stream and states no condition: it hands the stream's context to a new iterator. `stop` is the parameter of `leave`, which makes one iterator and awaits it once.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/WebSocket/Clock.Protocol where Duration is Swift.Duration.swift wait call",
+    "digest": "bf9079dd02148509-4bb2e9a4c32d6d44",
+    "claim": "precondition",
+    "reason": "This function waits on the clock it extends, whichever its caller has. A wait needs an instant that InstantProtocol's advanced(by:) makes, which can neither throw nor return nothing. `deadline(in:)` never asks for one more than Int64.max / 2 seconds away, so the clock must not stand nearer than the limit to its last instant. An exit test holds the boundary.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/WebSocket/WebSocket.Line.swift beat call",
+    "digest": "93031a6e35906607-0fbdcbc5f63b94dd",
+    "claim": "precondition",
+    "reason": "The heartbeat waits between two pings on the clock that was given to WebSocket.run. A wait needs an instant that InstantProtocol's advanced(by:) makes, which can neither throw nor return nothing. `deadline(in:)` never asks for one more than Int64.max / 2 seconds away, so the clock must not stand nearer than the limit to its last instant. An exit test holds the boundary.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/WebSocket/WebSocket.Line.swift beat call",
+    "digest": "9d0858f9abc393fe-0fbdcbc5f63b94dd",
+    "claim": "precondition",
+    "reason": "The clock's own sleep(until:tolerance:), which _Concurrency.Clock fixes, has no error for an instant it cannot name. The instant comes from `deadline(in:)`, which adds at most Int64.max / 2 seconds and gives nothing for more, so only a clock given by the caller and set near its last instant stops here. An exit test holds the boundary.",
+    "writer": 11115
   }
 ]
