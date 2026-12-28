@@ -56,13 +56,6 @@
     "writer": 10088
   },
   {
-    "place": "Sources/WebSocket/Clock.Protocol where Duration is Swift.Duration.swift wait call",
-    "digest": "aa9c3cdb4d585134-c0e321f6c2f6d52c",
-    "claim": "precondition",
-    "reason": "InstantProtocol fixes advanced(by:), which can neither throw nor return nothing, and it makes the deadline of `deadline(in:)`. That adds at most Int64.max / 2 seconds and gives .never for more, so only a clock given by the caller whose own `now` is within that of its last instant stops here. An exit test holds the boundary.",
-    "writer": 10088
-  },
-  {
     "place": "Sources/WebSocket Client/WebSocket.Client.swift within call",
     "digest": "f246a3d7c7c24ebf-b247b419de1705e4",
     "claim": "precondition",
