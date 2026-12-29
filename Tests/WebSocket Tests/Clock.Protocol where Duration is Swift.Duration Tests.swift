@@ -10,8 +10,8 @@ import WebSocket
         (.zero, .at(start)),
         (.seconds(-5), .at(start)),
         (Duration(attoseconds: .min), .at(start)),
-        (.seconds(Int64.max / 2) - .seconds(1), .at(start.advanced(by: .seconds(Int64.max / 2 - 1)))),
-        (.seconds(Int64.max / 2), .never),
+        (.seconds(3_155_760_000 as Int64) - .seconds(1), .at(start.advanced(by: .seconds(3_155_759_999 as Int64)))),
+        (.seconds(3_155_760_000 as Int64), .never),
         (Duration(attoseconds: .max), .never),
     ]
 
