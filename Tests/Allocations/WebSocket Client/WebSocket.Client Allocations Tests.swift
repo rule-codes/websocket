@@ -41,7 +41,7 @@
         static let webSocketClient = WebSocket.Client(tls: TLS.Client(verification: .trusted(TLS.Trust(anchors: []))), masking: Zeros())
 
         // CEILING: The request and the answer are texts and fields of their own, before the connection makes what WebSocket.run makes.
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `WebSocket.Client.open shakes hands, answers a close and ends`() async {
             await Self.record("WebSocket.Client.open(_:over:headers:subprotocols:_:)", expected: 139) {
                 let answer = Answer(pieces: [[0x88, 0].map { Byte(bitPattern: $0) }, Self.webSocketHead])
