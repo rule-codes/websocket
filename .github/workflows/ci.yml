@@ -52,7 +52,7 @@ jobs:
           timeout 30 bash -c 'until (exec 3<>/dev/tcp/127.0.0.1/9001) 2>/dev/null; do sleep 0.1; done'
           docker run --rm --network host -v "$PWD/Tests/Autobahn:/config" -v "$PWD/reports:/reports" "$SUITE" \
             wstest -m fuzzingclient -s /config/fuzzingclient.json
-          docker exec -i swift websocket-autobahn judge server < reports/server/index.json
+          docker exec -i swift websocket-autobahn judge < reports/server/index.json
       - name: Test the client
         if: ${{ !cancelled() }}
         run: |
@@ -60,4 +60,4 @@ jobs:
             wstest -m fuzzingserver -s /config/fuzzingserver.json
           timeout 30 bash -c 'until (exec 3<>/dev/tcp/127.0.0.1/9002) 2>/dev/null; do sleep 0.1; done'
           docker exec swift websocket-autobahn client ws://127.0.0.1:9002
-          docker exec -i swift websocket-autobahn judge client < reports/client/index.json
+          docker exec -i swift websocket-autobahn judge < reports/client/index.json

@@ -10,21 +10,16 @@
         static let settings = WebSocket.Settings(frame: 33_554_432, message: 33_554_432, heartbeat: nil)
 
         static func main() async throws {
-            let arguments = Swift.Array(Swift.CommandLine.arguments.dropFirst())
-            guard arguments.count == 2 else { throw Usage() }
-            switch (arguments[0], arguments[1]) {
-            case ("server", let port):
-                guard let port = Swift.UInt16(port) else { throw Usage() }
+            switch Swift.Array(Swift.CommandLine.arguments.dropFirst()) {
+            case let arguments where arguments.count == 2 && arguments[0] == "server":
+                guard let port = Swift.UInt16(arguments[1]) else { throw Usage() }
                 try await serve(port: port)
 
-            case ("client", let address):
-                try await call(address)
+            case let arguments where arguments.count == 2 && arguments[0] == "client":
+                try await call(arguments[1])
 
-            case ("judge", "server"):
-                try judge(as: .server)
-
-            case ("judge", "client"):
-                try judge(as: .client)
+            case ["judge"]:
+                try judge()
 
             default:
                 throw Usage()
