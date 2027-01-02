@@ -57,133 +57,133 @@
   },
   {
     "place": "Sources/WebSocket Client/WebSocket.Client.swift within call",
-    "digest": "f246a3d7c7c24ebf-b247b419de1705e4",
+    "digest": "983da685d2056c0c-42cea4603496ca45",
     "claim": "precondition",
     "reason": "`opening` is a wait on `clock`, and the clock is the caller's own, given to the initializer of WebSocket.Client. A wait needs an instant that InstantProtocol's advanced(by:) makes, which can neither throw nor return nothing. `deadline(in:)` only asks for one less than a century away, so the clock must not stand nearer than the limit to its last instant. An exit test holds the boundary.",
     "writer": 11115
   },
   {
     "place": "Sources/WebSocket Client/WebSocket.Client.swift within call",
-    "digest": "e09b78e65758b046-b247b419de1705e4",
+    "digest": "905b86badec9f5d7-be3bbd90c4ec04fe",
     "claim": "precondition",
     "reason": "InstantProtocol fixes advanced(by:), which can neither throw nor return nothing, and it makes the deadline that `deadline(in:)` hands on. `deadline(in:)` adds less than a century and gives .never for a century or more, so only a clock given by the caller whose own `now` is within that of its last instant stops here. An exit test holds the boundary.",
     "writer": 11115
   },
   {
     "place": "Sources/WebSocket Server/WebSocket.reply.swift leave unseen",
-    "digest": "88228ac332cdd391-80395e33bb9cb17d",
+    "digest": "f1aa2156433b4c11-f8bc4ba310fd56cf",
     "claim": "safe",
     "reason": "AsyncStream.makeAsyncIterator() takes every stream and states no condition: it hands the stream's context to a new iterator. `stop` is the parameter of `leave`, which makes one iterator and awaits it once.",
     "writer": 11115
   },
   {
     "place": "Sources/WebSocket/Clock.Protocol where Duration is Swift.Duration.swift wait call",
-    "digest": "bf9079dd02148509-4bb2e9a4c32d6d44",
+    "digest": "3e94fff3b45e28ae-1120b7b127e96275",
     "claim": "precondition",
     "reason": "This function waits on the clock it extends, whichever its caller has. A wait needs an instant that InstantProtocol's advanced(by:) makes, which can neither throw nor return nothing. `deadline(in:)` only asks for one less than a century away, so the clock must not stand nearer than the limit to its last instant. An exit test holds the boundary.",
     "writer": 11115
   },
   {
     "place": "Sources/WebSocket/WebSocket.Line.swift beat call",
-    "digest": "93031a6e35906607-0fbdcbc5f63b94dd",
+    "digest": "83a7cc2c00e8de9a-dd7211bb57cc68af",
     "claim": "precondition",
     "reason": "The heartbeat waits between two pings on the clock that was given to WebSocket.run. A wait needs an instant that InstantProtocol's advanced(by:) makes, which can neither throw nor return nothing. `deadline(in:)` only asks for one less than a century away, so the clock must not stand nearer than the limit to its last instant. An exit test holds the boundary.",
     "writer": 11115
   },
   {
     "place": "Sources/WebSocket/WebSocket.Line.swift beat call",
-    "digest": "9d0858f9abc393fe-0fbdcbc5f63b94dd",
+    "digest": "82b8aa1711ec6c35-6c522eb650b4437b",
     "claim": "precondition",
     "reason": "The clock's own sleep(until:tolerance:), which _Concurrency.Clock fixes, has no error for an instant it cannot name. The instant comes from `deadline(in:)`, which adds less than a century and gives nothing for a century or more, so only a clock given by the caller and set near its last instant stops here. An exit test holds the boundary.",
     "writer": 11115
   },
   {
     "place": "Sources/WebSocket Client/WebSocket.Client.swift open call",
-    "digest": "7934d58113d7d008-132eb609993a9d8d",
+    "digest": "f4be457d49bed63b-0b5867006a8b4628",
     "claim": "precondition",
     "reason": "The opening is a wait of `opening` on `clock`, and the clock is the caller's own, given to the initializer of WebSocket.Client. A wait needs an instant that InstantProtocol's advanced(by:) makes, which can neither throw nor return nothing. `deadline(in:)` only asks for one less than a century away, so the clock must not stand nearer than the limit to its last instant. An exit test holds the boundary.",
     "writer": 11115
   },
   {
     "place": "Sources/WebSocket Client/WebSocket.Client.swift open call",
-    "digest": "c3fe8a8f295b81d6-db3135f852067792",
+    "digest": "d7e2240f8ffb1459-618c79b06c23adb9",
     "claim": "precondition",
     "reason": "The opening is a wait of `opening` on `clock`, and the clock is the caller's own, given to the initializer of WebSocket.Client. A wait needs an instant that InstantProtocol's advanced(by:) makes, which can neither throw nor return nothing. `deadline(in:)` only asks for one less than a century away, so the clock must not stand nearer than the limit to its last instant. An exit test holds the boundary.",
     "writer": 11115
   },
   {
     "place": "Sources/WebSocket/WebSocket.Connection.swift close call",
-    "digest": "16744f0210ed050e-875b6455511c86e9",
+    "digest": "9ae75eda8ddeed8d-6dcd14e87e517d7c",
     "claim": "precondition",
     "reason": "The close waits for its answer on the clock that was given to WebSocket.run. A wait needs an instant that InstantProtocol's advanced(by:) makes, which can neither throw nor return nothing. `deadline(in:)` only asks for one less than a century away, so the clock must not stand nearer than the limit to its last instant. An exit test holds the boundary.",
     "writer": 11115
   },
   {
     "place": "Sources/WebSocket/WebSocket.Line.swift beat call",
-    "digest": "f110f901c3938e32-0fbdcbc5f63b94dd",
+    "digest": "ce5718e3c094850c-b46213c350338781",
     "claim": "precondition",
     "reason": "The heartbeat waits for an answer on the clock that was given to WebSocket.run. A wait needs an instant that InstantProtocol's advanced(by:) makes, which can neither throw nor return nothing. `deadline(in:)` only asks for one less than a century away, so the clock must not stand nearer than the limit to its last instant. An exit test holds the boundary.",
     "writer": 11115
   },
   {
     "place": "Sources/WebSocket/WebSocket.run.swift run call",
-    "digest": "aa64e4f1cceb448a-eef1d87b821e71ae",
+    "digest": "24479b4c48eb9559-6d7f2a169f8b80b9",
     "claim": "precondition",
     "reason": "The heartbeat waits on `clock`, the parameter of this function. A wait needs an instant that InstantProtocol's advanced(by:) makes, which can neither throw nor return nothing. `deadline(in:)` only asks for one less than a century away, so the clock must not stand nearer than the limit to its last instant. An exit test holds the boundary.",
     "writer": 11115
   },
   {
     "place": "Sources/WebSocket Client/WebSocket.Client.swift converse call",
-    "digest": "cc7fcc62fbd67e14-138a30b1a6080aab",
+    "digest": "8051dbbd1ab0766e-c76305ed761f2b9e",
     "claim": "precondition",
     "reason": "The connection waits on `clock`, which the caller of this function gives. A wait needs an instant that InstantProtocol's advanced(by:) makes, which can neither throw nor return nothing. `deadline(in:)` only asks for one less than a century away, so the clock must not stand nearer than the limit to its last instant. An exit test holds the boundary.",
     "writer": 11115
   },
   {
     "place": "Sources/WebSocket Server/WebSocket.reply.swift reply call",
-    "digest": "f0039fea92a60331-ba72d3bce0c92cfb",
+    "digest": "dbada2ca8fe647af-3d73521266568d71",
     "claim": "precondition",
     "reason": "The connection waits on `clock`, the parameter of WebSocket.reply. A wait needs an instant that InstantProtocol's advanced(by:) makes, which can neither throw nor return nothing. `deadline(in:)` only asks for one less than a century away, so the clock must not stand nearer than the limit to its last instant. An exit test holds the boundary.",
     "writer": 11115
   },
   {
     "place": "Sources/WebSocket Server/WebSocket.reply.swift leave call",
-    "digest": "336f2e1592380c27-80395e33bb9cb17d",
+    "digest": "c63071f53c6aeabd-08db683b61b1b097",
     "claim": "precondition",
     "reason": "The close waits for its answer on the clock that was given to WebSocket.run. A wait needs an instant that InstantProtocol's advanced(by:) makes, which can neither throw nor return nothing. `deadline(in:)` only asks for one less than a century away, so the clock must not stand nearer than the limit to its last instant. An exit test holds the boundary.",
     "writer": 11115
   },
   {
     "place": "Sources/WebSocket/WebSocket.run.swift run call",
-    "digest": "c2641255170c2d0f-eef1d87b821e71ae",
+    "digest": "fc3ab37c88cad3a8-6d7f2a169f8b80b9",
     "claim": "precondition",
     "reason": "The close waits for its answer on the clock that was given to WebSocket.run. A wait needs an instant that InstantProtocol's advanced(by:) makes, which can neither throw nor return nothing. `deadline(in:)` only asks for one less than a century away, so the clock must not stand nearer than the limit to its last instant. An exit test holds the boundary.",
     "writer": 11115
   },
   {
     "place": "Sources/WebSocket/WebSocket.run.swift run call",
-    "digest": "f9934a2247c86832-eef1d87b821e71ae",
+    "digest": "6fb784d843fed31d-6d7f2a169f8b80b9",
     "claim": "precondition",
     "reason": "The close waits for its answer on the clock that was given to WebSocket.run. A wait needs an instant that InstantProtocol's advanced(by:) makes, which can neither throw nor return nothing. `deadline(in:)` only asks for one less than a century away, so the clock must not stand nearer than the limit to its last instant. An exit test holds the boundary.",
     "writer": 11115
   },
   {
     "place": "Sources/WebSocket Client/WebSocket.Client.swift open call",
-    "digest": "f68fbb8075a54443-132eb609993a9d8d",
+    "digest": "a5160d260e222f68-d43f0ab68df4ee32",
     "claim": "precondition",
     "reason": "The connection waits on `clock`, the caller's own, given to the initializer of WebSocket.Client. A wait needs an instant that InstantProtocol's advanced(by:) makes, which can neither throw nor return nothing. `deadline(in:)` only asks for one less than a century away, so the clock must not stand nearer than the limit to its last instant. An exit test holds the boundary.",
     "writer": 11115
   },
   {
     "place": "Sources/WebSocket Client/WebSocket.Client.swift open call",
-    "digest": "a745709d2086592b-db3135f852067792",
+    "digest": "46a129596824a420-a6dda4babfadb65b",
     "claim": "precondition",
     "reason": "The connection waits on `clock`, the caller's own, given to the initializer of WebSocket.Client. A wait needs an instant that InstantProtocol's advanced(by:) makes, which can neither throw nor return nothing. `deadline(in:)` only asks for one less than a century away, so the clock must not stand nearer than the limit to its last instant. An exit test holds the boundary.",
     "writer": 11115
   },
   {
     "place": "Sources/WebSocket Server/WebSocket.reply.swift reply call",
-    "digest": "8549a61fa1fe1484-ba72d3bce0c92cfb",
+    "digest": "84d2333867bb1b97-d2cca402259608b3",
     "claim": "precondition",
     "reason": "The close at the stop of the server waits on the clock that was given to WebSocket.reply. A wait needs an instant that InstantProtocol's advanced(by:) makes, which can neither throw nor return nothing. `deadline(in:)` only asks for one less than a century away, so the clock must not stand nearer than the limit to its last instant. An exit test holds the boundary.",
     "writer": 11115
